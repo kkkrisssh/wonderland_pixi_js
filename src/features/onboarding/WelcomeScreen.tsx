@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { reactAll, sparkle, useGo } from "@/lib/motion";
 import { useEffect, useRef, useState } from "react";
 import { Art, Stage } from "@/components/stage/Stage";
 import { HitButton } from "@/components/stage/HitButton";
@@ -20,7 +20,7 @@ const PLATE = "/art/scene/welcome/5a88ac09.webp";
  * flowers sway. "Let's Go" opens the gate doors and zooms through them (as in the prototype).
  */
 export function WelcomeScreen() {
-  const router = useRouter();
+  const go = useGo();
   const ok = useStepGuard("welcome");
   const [phase, setPhase] = useState<"idle" | "open" | "zoom">("idle");
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -29,13 +29,16 @@ export function WelcomeScreen() {
   const letsGo = () => {
     if (phase !== "idle") return;
     if (prefersReducedMotion()) {
-      router.push("/start/explorer");
+      go("/start/explorer");
       return;
     }
+    // the friends jump with excitement, the gate opens, then the camera rushes through it
+    reactAll("cheer", 90);
+    sparkle({ x: window.innerWidth / 2, y: window.innerHeight * 0.42 }, 2);
     setPhase("open");
     timers.current.push(
-      setTimeout(() => setPhase("zoom"), 380),
-      setTimeout(() => router.push("/start/explorer"), 1600),
+      setTimeout(() => setPhase("zoom"), 520),
+      setTimeout(() => go("/start/explorer"), 1250),
     );
   };
 

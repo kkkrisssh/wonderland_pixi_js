@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { reactAll, useGo } from "@/lib/motion";
 import { useEffect, useRef } from "react";
 import { Art, Stage } from "@/components/stage/Stage";
 import { HitButton } from "@/components/stage/HitButton";
@@ -16,17 +16,23 @@ const SRC = "/art/login.webp";
 const art = { src: SRC, w: W, h: H };
 
 export function LoginScreen() {
-  const router = useRouter();
+  const nav = useGo();
   const ok = useStepGuard("login");
   const { update } = useProfile();
   const toast = useToast(1600);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
+  // the friends say hello as the screen opens
+  useEffect(() => {
+    if (!ok) return;
+    const t = window.setTimeout(() => reactAll("hop", 180), 1000);
+    return () => window.clearTimeout(t);
+  }, [ok]);
   if (!ok) return null;
 
   const go = (signIn: "guest" | "google") => {
     update({ signIn });
-    router.push("/start/terms");
+    nav("/start/terms");
   };
 
   return (
@@ -46,7 +52,7 @@ export function LoginScreen() {
           toast.show("Google sign-in is coming soon. Continuing as a guest.");
           update({ signIn: "guest" });
           clearTimeout(timer.current);
-          timer.current = setTimeout(() => router.push("/start/terms"), 1500);
+          timer.current = setTimeout(() => nav("/start/terms"), 1500);
         }}
       />
       <HitButton rect={[926, 561, 1577, 662, 60]} label="Continue as Guest" art={art} onClick={() => go("guest")} />

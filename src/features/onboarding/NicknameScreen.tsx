@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { react, sparkle, useGo } from "@/lib/motion";
 import { useState } from "react";
 import { Art, Stage, type Rect } from "@/components/stage/Stage";
 import { HitButton } from "@/components/stage/HitButton";
@@ -10,6 +10,7 @@ import { useToast } from "@/components/stage/useToast";
 import { useStepGuard } from "@/lib/flow";
 import { useProfile } from "@/lib/profile";
 import { NICKNAME_SCENE } from "./scenes/sceneHtml";
+import { Ambient } from "./scenes/Ambient";
 
 const W = 1600;
 const H = 720;
@@ -27,7 +28,7 @@ const CHIPS: { name: string; rect: Rect }[] = [
 ];
 
 export function NicknameScreen() {
-  const router = useRouter();
+  const go = useGo();
   const ok = useStepGuard("nickname");
   const { profile, update } = useProfile();
   const [name, setName] = useState(profile.nickname);
@@ -43,7 +44,7 @@ export function NicknameScreen() {
       return;
     }
     update({ nickname: clean });
-    router.push("/start/age");
+    go("/start/age");
   };
 
   return (
@@ -58,6 +59,7 @@ export function NicknameScreen() {
         className={clean ? "named" : ""}
         style={{ ["--npl" as string]: `url(${PLATE})` }}
       />
+      <Ambient set="nicknameTitle" w={W} h={H} />
 
       <form
         key={shake}
@@ -77,7 +79,14 @@ export function NicknameScreen() {
           spellCheck={false}
           enterKeyHint="next"
           placeholder="Enter your nickname"
-          onChange={(e) => setName(e.target.value)}
+          onChange={(e) => {
+            // Dino nods along with every letter and the pencil sparkles
+            if (e.target.value.length > name.length) {
+              react(document.querySelector("#nickname .nkch.d"), "nod");
+              sparkle(e.target, 0.5);
+            }
+            setName(e.target.value);
+          }}
           style={{
             width: "100%",
             height: "100%",
@@ -105,7 +114,12 @@ export function NicknameScreen() {
             label={c.name}
             pressed={sel}
             art={{ src: SRC, w: W, h: H }}
-            onClick={() => setName(c.name)}
+            onClick={(e) => {
+              setName(c.name);
+              sparkle(e.currentTarget, 1);
+              react(document.querySelector("#nickname .nkch.e"), "hop");
+              react(document.querySelector("#nickname .nkch.d"), "giggle", 150);
+            }}
             style={sel ? { boxShadow: "0 0 0 5px #ffd23f, 0 0 0 9px #fff" } : undefined}
           />
         );

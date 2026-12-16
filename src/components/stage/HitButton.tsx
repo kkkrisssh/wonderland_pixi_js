@@ -6,7 +6,7 @@ import type { Rect } from "./Stage";
 interface HitButtonProps {
   rect: Rect;
   label: string;
-  onClick?: () => void;
+  onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
   /** Re-draws this piece of the painted art so it can press down like a real button. */
   art?: { src: string; w: number; h: number };
   disabled?: boolean;

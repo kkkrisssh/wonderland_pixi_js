@@ -1,11 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { celebrate, react, useGo } from "@/lib/motion";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { Art, Stage, type Rect } from "@/components/stage/Stage";
 import { HitButton } from "@/components/stage/HitButton";
 import { Scene } from "@/components/stage/Scene";
 import { Toast } from "@/components/stage/Toast";
+import { Ambient } from "./scenes/Ambient";
 import { useToast } from "@/components/stage/useToast";
 import { useStepGuard } from "@/lib/flow";
 import { type Explorer, useProfile } from "@/lib/profile";
@@ -58,7 +59,7 @@ const BUTTERFLIES = ["970dc9ad", "2e728f66", "f0b47845", "4a3d1a62", "0ced2dca"]
  * birds cross the sky and butterflies flutter. Picking one makes it pop and wave big.
  */
 export function ExplorerScreen() {
-  const router = useRouter();
+  const go = useGo();
   const ok = useStepGuard("explorer");
   const { profile, update } = useProfile();
   const [picked, setPicked] = useState<Explorer | null>(profile.explorer);
@@ -76,6 +77,14 @@ export function ExplorerScreen() {
     clearTimeout(hiTimer.current);
     hiTimer.current = setTimeout(() => setHi(null), 1700);
     say("Hi! Let's explore!", c.pitch);
+    // the chosen explorer jumps and spins, the other one hops along, Dino giggles
+    window.setTimeout(() => {
+      const q = (s: string) => document.querySelector(s);
+      celebrate(q(`#explorer .excard.${c.k}`), 1);
+      react(q(`#explorer .excard.${c.k} .exbob`), "spin");
+      react(q(`#explorer .excard.${c.k === "g" ? "b" : "g"} .exbob`), "hop", 260);
+      react(q("#explorer .exdino"), "giggle", 140);
+    }, 60);
   };
 
   const next = () => {
@@ -84,7 +93,7 @@ export function ExplorerScreen() {
       toast.show("Pick the girl or the boy explorer.");
       return;
     }
-    router.push("/start/nickname");
+    go("/start/nickname");
   };
 
   return (
@@ -168,6 +177,7 @@ export function ExplorerScreen() {
           ))}
         </div>
       </Scene>
+      <Ambient set="explorerTitle" w={W} h={H} />
 
       {CARDS.map((c) => {
         const x1 = Math.min(c.body[0], c.tab[0]);

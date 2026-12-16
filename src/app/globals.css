@@ -220,3 +220,110 @@ body {
   .hit, .hit > i, .go-btn, .toast { transition: none; }
   .shake { animation: none; }
 }
+
+/* ================= shared motion (components/motion, lib/motion) ================= */
+
+/* depth: the painted stage drifts a little with the pointer; the floating motes drift more */
+.stage {
+  scale: 1.012;
+  translate: calc(var(--wl-mx, 0) * -7px) calc(var(--wl-my, 0) * -5px);
+}
+/* camera settles in as a new screen arrives */
+.wl-arrive .stage { animation: wlCam 1.25s cubic-bezier(0.16, 0.84, 0.24, 1) both; }
+@keyframes wlCam {
+  0% { scale: 1.09; filter: blur(5px) saturate(1.35) brightness(1.12); }
+  55% { filter: none; }
+  100% { scale: 1.012; filter: none; }
+}
+
+/* buttons squish when pressed and spring back, and lift a little on hover */
+.hit { transition: transform 0.2s cubic-bezier(0.3, 1.5, 0.5, 1), scale 0.45s cubic-bezier(0.25, 1.9, 0.4, 1); }
+@media (hover: hover) {
+  .hit:hover:not(:disabled) { scale: 1.035; }
+}
+.hit:active:not(:disabled) { scale: 0.92; transition: scale 0.08s ease-out; }
+.hit > i { transition: transform 0.12s ease, filter 0.2s ease; }
+
+/* soft god rays from the top of the sky */
+.wl-rays {
+  position: fixed;
+  left: 50%;
+  top: -60vmax;
+  width: 160vmax;
+  height: 160vmax;
+  margin-left: -80vmax;
+  pointer-events: none;
+  z-index: 40;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 248, 210, 0.16) 0deg 6deg, rgba(255, 248, 210, 0) 6deg 18deg);
+  -webkit-mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.55) 35%, transparent 72%);
+  mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.55) 35%, transparent 72%);
+  mix-blend-mode: soft-light;
+  translate: calc(var(--wl-mx, 0) * -16px) 0;
+  animation: wlRays 60s linear infinite;
+}
+@keyframes wlRays { to { rotate: 360deg; } }
+
+.wl-fx { position: fixed; inset: 0; pointer-events: none; z-index: 45; }
+
+/* cloud wipe between screens */
+.wl-clouds { position: fixed; inset: 0; pointer-events: none; z-index: 80; overflow: hidden; }
+.wl-clouds.closing, .wl-clouds.shut { pointer-events: auto; }
+.wl-cl {
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  width: 62%;
+  background: linear-gradient(180deg, #ffffff 0%, #f2f9ff 55%, #dceffd 100%);
+  filter: drop-shadow(0 0 26px rgba(90, 160, 230, 0.45));
+  transition: transform 0.85s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+.wl-cl.l { left: 0; transform: translateX(-125%); }
+.wl-cl.r { right: 0; transform: translateX(125%); }
+.wl-clouds.shut .wl-cl, .wl-clouds.closing .wl-cl { transform: translateX(0); }
+.wl-clouds.closing .wl-cl { transition: transform 0.5s cubic-bezier(0.6, 0, 0.35, 1); }
+.wl-clouds.shut .wl-cl { transition: none; }
+/* the fluffy cloud edge */
+.wl-cl::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 26vh;
+  background: radial-gradient(circle at 50% 50%, #ffffff 0 58%, transparent 60%) 0 0 / 26vh 19vh repeat-y;
+}
+.wl-cl.l::after { right: -13vh; }
+.wl-cl.r::after { left: -13vh; background-position: 0 9vh; }
+.wl-cl .puff {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #ffffff 0 45%, #e9f5ff 70%, #d4ebfb 100%);
+  animation: wlPuff 3.2s ease-in-out infinite alternate;
+}
+.wl-cl .p1 { width: 34vh; height: 34vh; top: 6%; }
+.wl-cl .p2 { width: 42vh; height: 42vh; top: 34%; animation-delay: -1s; }
+.wl-cl .p3 { width: 30vh; height: 30vh; top: 66%; animation-delay: -2s; }
+.wl-cl .p4 { width: 24vh; height: 24vh; top: 88%; animation-delay: -0.5s; }
+.wl-cl.l .puff { right: -17vh; }
+.wl-cl.r .puff { left: -17vh; }
+.wl-cl.l .p2, .wl-cl.r .p2 { margin: 0 -6vh; }
+@keyframes wlPuff { to { scale: 1.06; } }
+.wl-cl-stars { position: absolute; inset: 0; opacity: 0; transition: opacity 0.3s; }
+.wl-clouds.shut .wl-cl-stars, .wl-clouds.closing .wl-cl-stars { opacity: 1; transition-delay: 0.25s; }
+.wl-cl-stars i {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  background: radial-gradient(circle, #fff 0 20%, #ffe680 45%, #ffc93a 80%);
+  animation: ambGlint 1.4s ease-in-out infinite;
+}
+
+/* nothing loops while the tab is hidden */
+.wl-paused *, .wl-paused *::before, .wl-paused *::after { animation-play-state: paused !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .stage { translate: none; scale: none; }
+  .wl-arrive .stage { animation: none; }
+  .wl-rays, .wl-fx, .wl-clouds { display: none; }
+  .hit:hover, .hit:active { scale: none; }
+}

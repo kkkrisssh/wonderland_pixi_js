@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useGo } from "@/lib/motion";
 import { useEffect, useRef, useState } from "react";
 import { Stage, Art } from "@/components/stage/Stage";
 import { prefersReducedMotion } from "@/lib/speech";
@@ -24,7 +24,7 @@ const MIN_MS = 3200;
 
 /** Loading: the cast walks off while a duck rides the bar. The bar follows real image loading. */
 export function LoadingScreen() {
-  const router = useRouter();
+  const go = useGo();
   const { profile } = useProfile();
   const [p, setP] = useState(0);
   const skip = useRef(false);
@@ -49,7 +49,7 @@ export function LoadingScreen() {
       const value = Math.min(time, real);
       setP(value);
       if (value >= 1) {
-        setTimeout(() => router.push(profile.onboardingDone ? "/story" : "/start/login"), 450);
+        setTimeout(() => go(profile.onboardingDone ? "/story" : "/start/login"), 450);
         return;
       }
       if (!skip.current) raf = requestAnimationFrame(step);
@@ -120,8 +120,11 @@ export function LoadingScreen() {
             borderRadius: 3,
             background: "linear-gradient(#5fe3f2,#11b6d6 60%,#0a9cc0)",
             boxShadow: "inset 0 1px 0 rgba(255,255,255,.55)",
+            overflow: "hidden",
           }}
-        />
+        >
+          {!calm && <span className="sp-shine" />}
+        </i>
       </div>
       {/* the duck rides the bar */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -159,6 +162,16 @@ export function LoadingScreen() {
           }}
         />
       ))}
+      {/* little dust puffs kicked up by each step */}
+      {!calm &&
+        [
+          { x: 150, d: "0s" },
+          { x: 205, d: "-.26s" },
+          { x: 345, d: "-.17s" },
+          { x: 400, d: "-.43s" },
+          { x: 515, d: "-.35s" },
+          { x: 575, d: "-.09s" },
+        ].map((p, i) => <i key={`dust${i}`} aria-hidden className="sp-dust" style={{ left: p.x, top: 418, animationDelay: p.d }} />)}
       {/* sparkly bubbles drifting up from the meadow */}
       {!calm &&
         [90, 230, 420, 610, 700, 770].map((x, i) => (
@@ -188,6 +201,7 @@ export function LoadingScreen() {
           src={`/art/splash/${c.src}.png`}
           alt={c.src === "dino" ? "Dino, the explorer and Champ walking off on an adventure" : ""}
           aria-hidden={c.src === "dino" ? undefined : true}
+          data-actor="free"
           width={c.w}
           height={c.h}
           style={{
@@ -201,7 +215,7 @@ export function LoadingScreen() {
       <button
         type="button"
         aria-label="Start"
-        onClick={() => router.push(profile.onboardingDone ? "/story" : "/start/login")}
+        onClick={() => go(profile.onboardingDone ? "/story" : "/start/login")}
         style={{ left: 0, top: 0, width: W, height: H, background: "transparent", border: 0, cursor: "pointer" }}
       />
     </Stage>

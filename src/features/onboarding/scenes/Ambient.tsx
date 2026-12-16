@@ -15,7 +15,7 @@ import { type CSSProperties } from "react";
  */
 
 type Box = [number, number, number, number];
-type Move = "breathe" | "bob" | "sway" | "wave" | "pulse" | "tick" | "float" | "nod";
+type Move = "breathe" | "bob" | "sway" | "wave" | "pulse" | "tick" | "float" | "nod" | "title";
 
 interface Live {
   r: Box;
@@ -26,6 +26,8 @@ interface Live {
   delay?: number;
   /** strength, 1 = default */
   k?: number;
+  /** a character: it reacts when tapped and acts on its own now and then */
+  actor?: boolean;
 }
 interface Fly {
   x: number;
@@ -81,18 +83,33 @@ const BIRDS: [string, string][] = [
 ];
 
 const SETS: Record<string, AmbientSet> = {
+  nicknameTitle: {
+    src: "/art/nickname.webp",
+    w: 1600,
+    h: 720,
+    live: [{ r: [530, 20, 1080, 215], m: "title" }],
+    shines: [{ r: [540, 30, 1070, 205], radius: 60, delay: 1.6 }],
+  },
+  explorerTitle: {
+    src: "/art/explorer.webp",
+    w: 1625,
+    h: 968,
+    live: [{ r: [490, 10, 1140, 210], m: "title" }],
+    shines: [{ r: [500, 20, 1130, 200], radius: 60, delay: 1.6 }],
+  },
   login: {
     src: "/art/login.webp",
     w: 1672,
     h: 941,
     live: [
-      { r: [40, 420, 360, 830], m: "bob", dur: 2.6 },
-      { r: [300, 330, 660, 870], m: "sway", dur: 2.9, delay: 0.4 },
-      { r: [580, 360, 920, 840], m: "breathe", dur: 2.3, delay: 0.8, k: 1.3 },
+      { r: [40, 420, 360, 830], m: "bob", dur: 2.6, actor: true },
+      { r: [300, 330, 660, 870], m: "sway", dur: 2.9, delay: 0.4, actor: true },
+      { r: [580, 360, 920, 840], m: "breathe", dur: 2.3, delay: 0.8, k: 1.3, actor: true },
       { r: [330, 520, 440, 640], m: "wave", o: "70% 90%", dur: 3.2, delay: 0.6 },
       { r: [820, 470, 905, 560], m: "wave", o: "15% 85%", dur: 3.6, delay: 1.4, k: 0.7 },
       { r: [1420, 90, 1650, 230], m: "sway", o: "30% 100%", dur: 4.2, k: 0.8 },
       { r: [400, 15, 600, 130], m: "float", dur: 3.4 },
+      { r: [240, 60, 760, 365], m: "title" },
     ],
     flies: [
       { x: 120, y: 640, s: 64, c: 0, path: 1, dur: 12 },
@@ -111,7 +128,10 @@ const SETS: Record<string, AmbientSet> = {
       { x: 520, y: 60, s: 20, delay: 2.3 },
       { x: 1520, y: 250, s: 22, delay: 1.2 },
     ],
-    shines: [{ r: [926, 561, 1577, 662], radius: 50, delay: 1 }],
+    shines: [
+      { r: [926, 561, 1577, 662], radius: 50, delay: 1 },
+      { r: [250, 70, 750, 355], radius: 60, delay: 2.2 },
+    ],
   },
 
   age: {
@@ -119,9 +139,10 @@ const SETS: Record<string, AmbientSet> = {
     w: 1600,
     h: 720,
     live: [
-      { r: [60, 190, 400, 650], m: "sway", dur: 3.1 },
-      { r: [1190, 170, 1560, 620], m: "bob", dur: 2.4, delay: 0.5, k: 1.2 },
+      { r: [60, 190, 400, 650], m: "sway", dur: 3.1, actor: true },
+      { r: [1190, 170, 1560, 620], m: "bob", dur: 2.4, delay: 0.5, k: 1.2, actor: true },
       { r: [215, 420, 375, 560], m: "pulse", o: "50% 60%", dur: 1.8, k: 0.8 },
+      { r: [360, 0, 1240, 112], m: "title" },
     ],
     flies: [
       { x: 140, y: 80, s: 50, c: 1, path: 1, dur: 12 },
@@ -142,13 +163,14 @@ const SETS: Record<string, AmbientSet> = {
     w: 1672,
     h: 941,
     live: [
-      { r: [250, 240, 590, 450], m: "breathe", dur: 2.6, k: 1.2 },
+      { r: [250, 240, 590, 450], m: "breathe", dur: 2.6, k: 1.2, actor: true },
       { r: [440, 300, 575, 440], m: "tick", o: "50% 50%", dur: 2.2 },
-      { r: [790, 30, 1120, 440], m: "sway", dur: 3, delay: 0.3 },
+      { r: [790, 30, 1120, 440], m: "sway", dur: 3, delay: 0.3, actor: true },
       { r: [990, 200, 1115, 370], m: "pulse", o: "50% 50%", dur: 2.4, k: 0.6 },
-      { r: [1180, 215, 1490, 460], m: "bob", dur: 2.5, delay: 0.7 },
+      { r: [1180, 215, 1490, 460], m: "bob", dur: 2.5, delay: 0.7, actor: true },
       { r: [1200, 340, 1340, 450], m: "pulse", o: "50% 55%", dur: 1.2, k: 1.1 },
       { r: [1070, 5, 1510, 240], m: "float", dur: 4.2, k: 0.7 },
+      { r: [150, 45, 740, 265], m: "title" },
     ],
     flies: [
       { x: 60, y: 700, s: 56, c: 0, path: 1, dur: 12 },
@@ -174,13 +196,14 @@ const SETS: Record<string, AmbientSet> = {
     w: 1672,
     h: 941,
     live: [
-      { r: [130, 100, 460, 380], m: "breathe", dur: 2.6, k: 1.2 },
+      { r: [130, 100, 460, 380], m: "breathe", dur: 2.6, k: 1.2, actor: true },
       { r: [320, 190, 445, 335], m: "tick", o: "50% 50%", dur: 2.2 },
-      { r: [870, 20, 1180, 390], m: "sway", dur: 3, delay: 0.3 },
+      { r: [870, 20, 1180, 390], m: "sway", dur: 3, delay: 0.3, actor: true },
       { r: [1050, 190, 1170, 340], m: "pulse", o: "50% 50%", dur: 2.4, k: 0.6 },
-      { r: [1180, 70, 1490, 380], m: "bob", dur: 2.5, delay: 0.7 },
+      { r: [1180, 70, 1490, 380], m: "bob", dur: 2.5, delay: 0.7, actor: true },
       { r: [1195, 235, 1340, 365], m: "pulse", o: "50% 55%", dur: 1.2, k: 1.1 },
       { r: [1395, 575, 1465, 645], m: "nod", o: "50% 80%", dur: 1.6 },
+      { r: [245, 15, 885, 205], m: "title" },
     ],
     flies: [
       { x: 40, y: 640, s: 54, c: 3, path: 1, dur: 12 },
@@ -206,11 +229,12 @@ const SETS: Record<string, AmbientSet> = {
     w: 1600,
     h: 720,
     live: [
-      { r: [500, 440, 680, 660], m: "bob", dur: 2.3 },
-      { r: [935, 400, 1090, 670], m: "sway", o: "40% 100%", dur: 2.8, delay: 0.4 },
-      { r: [680, 355, 900, 520], m: "breathe", dur: 2.4, delay: 0.8, k: 1.3 },
+      { r: [500, 440, 680, 660], m: "bob", dur: 2.3, actor: true },
+      { r: [935, 400, 1090, 670], m: "sway", o: "40% 100%", dur: 2.8, delay: 0.4, actor: true },
+      { r: [680, 355, 900, 520], m: "breathe", dur: 2.4, delay: 0.8, k: 1.3, actor: true },
       { r: [820, 405, 890, 470], m: "wave", o: "30% 90%", dur: 2.2, delay: 0.3, k: 0.8 },
       { r: [705, 180, 930, 310], m: "float", dur: 3.2 },
+      { r: [585, 55, 1115, 195], m: "title" },
     ],
     flies: [
       { x: 110, y: 330, s: 50, c: 0, path: 1, dur: 12 },
@@ -302,11 +326,10 @@ export function Ambient({ set, w, h }: { set: keyof typeof SETS; w: number; h: n
           backgroundSize: `${s.w}px ${s.h}px`,
           backgroundPosition: `${-x1}px ${-y1}px`,
           transformOrigin: l.o ?? "50% 100%",
-          animationDuration: `${l.dur ?? 2.6}s`,
-          animationDelay: `${l.delay ?? 0}s`,
+          ...(l.m === "title" ? {} : { animationDuration: `${l.dur ?? 2.6}s`, animationDelay: `${l.delay ?? 0}s` }),
           ["--k" as string]: l.k ?? 1,
         };
-        return <i key={`live${i}`} className={`amb-live ${l.m}`} style={st} />;
+        return <i key={`live${i}`} className={`amb-live ${l.m}`} style={st} data-actor={l.actor ? "slice" : undefined} />;
       })}
       {s.shines?.map((sh, i) => {
         const [x1, y1, x2, y2] = sh.r;

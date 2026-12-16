@@ -502,3 +502,73 @@
   .amb, .age-spark { display: none; }
   .age-glow, .age-pop, .age-tick { animation: none; }
 }
+
+/* ---------- titles: a jelly bounce as the clouds part, then a gentle float ---------- */
+.amb-live.title {
+  transform-origin: 50% 60%;
+  -webkit-mask-image: radial-gradient(closest-side, #000 78%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 78%, transparent 100%);
+  animation: ambJelly 1.15s cubic-bezier(0.3, 1.4, 0.5, 1) 0.55s both, ambTitleFloat 5s ease-in-out 1.8s infinite;
+}
+@keyframes ambJelly {
+  0% { transform: scale(1.22, 0.8); opacity: 0.4; }
+  25% { transform: scale(0.9, 1.12); opacity: 1; }
+  45% { transform: scale(1.07, 0.95); }
+  65% { transform: scale(0.97, 1.03); }
+  82% { transform: scale(1.01, 0.99); }
+  100% { transform: none; }
+}
+@keyframes ambTitleFloat {
+  0%, 100% { transform: none; }
+  30% { transform: translateY(-4px) rotate(-0.6deg) scale(1.01); }
+  60% { transform: translateY(-2px) rotate(0.5deg); }
+  86% { transform: scale(1.035, 0.97); }
+  92% { transform: scale(0.985, 1.02); }
+}
+
+/* ---------- All Set: the child's name bounces in letter by letter ---------- */
+.wl-letters { display: inline-flex; }
+.wl-letters b { display: inline-block; font-weight: inherit; animation: wlLetter 0.7s cubic-bezier(0.3, 1.7, 0.5, 1) both, wlLetterBob 2.4s ease-in-out infinite; }
+.wl-letters b:nth-child(odd) { animation-duration: 0.7s, 2.1s; }
+@keyframes wlLetter {
+  0% { transform: translateY(-60px) scale(0.3) rotate(-20deg); opacity: 0; }
+  60% { transform: translateY(6px) scale(1.15, 0.85); opacity: 1; }
+  100% { transform: none; }
+}
+@keyframes wlLetterBob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3px; } }
+
+/* ---------- Loading: dust puffs at the walkers' feet and a shine running along the bar ---------- */
+.sp-dust {
+  position: absolute;
+  width: 22px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 252, 235, 0.95), rgba(222, 210, 170, 0.55) 60%, rgba(222, 210, 170, 0));
+  animation: spDust 0.52s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes spDust {
+  0% { transform: translate(0, 0) scale(0.3); opacity: 0; }
+  20% { opacity: 0.95; }
+  100% { transform: translate(-34px, -14px) scale(1.6); opacity: 0; }
+}
+.sp-shine {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+}
+.sp-shine::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+  animation: spShine 1.4s ease-in-out infinite;
+}
+@keyframes spShine { from { left: -40%; } to { left: 110%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .amb-live.title, .wl-letters b, .sp-dust, .sp-shine::after { animation: none; }
+}

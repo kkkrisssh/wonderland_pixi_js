@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { celebrate, reactAll, useGo } from "@/lib/motion";
 import { useEffect, useRef } from "react";
 import { Art, Stage } from "@/components/stage/Stage";
 import { HitButton } from "@/components/stage/HitButton";
@@ -20,7 +20,7 @@ const art = { src: SRC, w: W, h: H };
  * Frontend only: no camera is opened.
  */
 export function PhotoTasksScreen() {
-  const router = useRouter();
+  const go = useGo();
   const { update } = useProfile();
   const toast = useToast(1500);
   const t = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -40,7 +40,7 @@ export function PhotoTasksScreen() {
         art={art}
         onClick={() => {
           update({ photoTasks: false });
-          router.push("/start/ready");
+          go("/start/ready");
         }}
       />
       <HitButton
@@ -50,9 +50,11 @@ export function PhotoTasksScreen() {
         className="pulse-go"
         onClick={() => {
           update({ photoTasks: true });
+          celebrate({ x: window.innerWidth / 2, y: window.innerHeight * 0.8 }, 1.2);
+          reactAll("cheer", 140);
           toast.show("Photo Tasks on!", true);
           clearTimeout(t.current);
-          t.current = setTimeout(() => router.push("/start/ready"), 1100);
+          t.current = setTimeout(() => go("/start/ready"), 1100);
         }}
       />
       {/* the friends breathe and sway, the clock wiggles, the heart beats, the phone and shelf twinkle */}

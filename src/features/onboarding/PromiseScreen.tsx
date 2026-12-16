@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { sparkle, useGo } from "@/lib/motion";
 import { useEffect, useRef, useState } from "react";
 import { Art, Stage, type Rect } from "@/components/stage/Stage";
 import { HitButton } from "@/components/stage/HitButton";
@@ -53,7 +53,7 @@ function OffSwitch({ rect }: { rect: Rect }) {
 }
 
 export function PromiseScreen() {
-  const router = useRouter();
+  const go = useGo();
   const ok = useStepGuard("promise");
   const { profile, update } = useProfile();
   const [open, setOpen] = useState(false);
@@ -76,7 +76,7 @@ export function PromiseScreen() {
 
   const finish = () => {
     update({ promiseSeen: true });
-    router.push("/start/ready");
+    go("/start/ready");
   };
 
   return (
@@ -94,7 +94,10 @@ export function PromiseScreen() {
           label="Photo Tasks"
           checked={on}
           art={page}
-          onClick={() => update({ photoTasks: !on })}
+          onClick={(e) => {
+            update({ photoTasks: !on });
+            if (!on) sparkle(e.currentTarget, 1.2);
+          }}
         />
         {!on && <OffSwitch rect={[501, 799, 605, 859]} />}
         <HitButton rect={[658, 792, 1030, 862, 35]} label="See how it works" art={page} onClick={() => setOpen(true)} />
@@ -124,9 +127,9 @@ export function PromiseScreen() {
           style={{
             position: "absolute",
             inset: 0,
-            transform: open ? "scale(1)" : "scale(.9)",
+            transform: open ? "scale(1)" : "scale(.72) translateY(40px)",
             transformOrigin: "50% 45%",
-            transition: "transform .38s cubic-bezier(.3,1.5,.5,1)",
+            transition: open ? "transform .62s cubic-bezier(.2,1.65,.35,1)" : "transform .25s ease-in",
           }}
         >
           <Art src={POP} w={W} h={H} />

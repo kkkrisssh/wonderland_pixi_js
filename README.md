@@ -49,3 +49,19 @@ Every screen has a moving layer on top of its painted art. The HTML buttons sit 
 - **Loading:** clouds drift, the friends walk with step shadows, bubbles rise, and the duck rides the bar.
 
 All motion turns off when the device asks for reduced motion.
+
+### Motion system (added on top of the scene layers)
+
+- **Screen transitions:** `src/components/motion/TransitionLayer.tsx` runs in `src/app/start/layout.tsx`. Clouds roll in, the page changes behind them, then the clouds part while the new screen's camera settles in with a short blur and zoom. Screens navigate with `useGo()` from `src/lib/motion.ts`.
+- **Effects layer:** `src/components/motion/FxLayer.tsx` is one canvas over every screen. It draws:
+  - pollen and fireflies that drift up and dodge the pointer;
+  - depth parallax;
+  - a ripple and stars wherever the child taps;
+  - confetti on request;
+  - soft god rays.
+
+  It pauses while the tab is hidden.
+- **Character acting:** `react()` and `reactAll()` in `src/lib/motion.ts` give a character a move: hop, spin, cheer, giggle, look, nod or boing. Each has anticipation, squash and stretch and a springy landing. Characters react when tapped or hovered and act on their own every few seconds. They also celebrate when the grown-up agrees to the terms, an explorer or age is picked, a name is typed, Photo Tasks is turned on and on All Set.
+- **Titles and text:** painted titles jelly-bounce in and float. A light sweeps across them. The child's name on All Set bounces in letter by letter.
+
+**Limits:** the characters come from flat paintings and single cut-outs, so they move as whole figures, using squash, stretch, tilt and jumps. They can't bend an elbow, blink or talk. For full limb animation, each character needs layered art: separate transparent PNGs (or a PSD with layers) for the head, eyes (open and closed), mouth shapes, body, each upper and lower arm, hands, legs, tail and hat, plus where each joint pivots.

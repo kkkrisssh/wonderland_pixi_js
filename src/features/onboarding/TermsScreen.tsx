@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { celebrate, reactAll, useGo } from "@/lib/motion";
 import { useRef, useState } from "react";
 import { Art, Stage } from "@/components/stage/Stage";
 import { HitButton } from "@/components/stage/HitButton";
@@ -23,7 +23,7 @@ const CREAM = "#fbf8f1";
 const INK = "#0a1a5c";
 
 export function TermsScreen() {
-  const router = useRouter();
+  const go = useGo();
   const ok = useStepGuard("terms");
   const { profile, update } = useProfile();
   const [agreed, setAgreed] = useState(!!profile.termsAcceptedAt);
@@ -41,7 +41,7 @@ export function TermsScreen() {
       return;
     }
     update({ termsAcceptedAt: profile.termsAcceptedAt ?? new Date().toISOString() });
-    router.push("/start/welcome");
+    go("/start/welcome");
   };
 
   return (
@@ -108,7 +108,14 @@ export function TermsScreen() {
           <input
             type="checkbox"
             checked={agreed}
-            onChange={(e) => setAgreed(e.target.checked)}
+            onChange={(e) => {
+              setAgreed(e.target.checked);
+              // the friends cheer when the grown-up agrees
+              if (e.target.checked) {
+                celebrate(e.target, 0.7);
+                reactAll("cheer", 140);
+              }
+            }}
             style={{ position: "absolute", opacity: 0, width: 32, height: 32, left: 14, margin: 0, cursor: "pointer" }}
           />
           <span

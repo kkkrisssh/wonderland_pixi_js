@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { celebrate, reactAll, useGo } from "@/lib/motion";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { Art, Stage, type Rect } from "@/components/stage/Stage";
 import { HitButton } from "@/components/stage/HitButton";
@@ -35,7 +35,7 @@ const TILES = [3, 4, 5, 6, 7, 8].map((age, i) => ({
 const SPARKS = ["✨", "⭐", "💛", "🌟"];
 
 export function AgeScreen() {
-  const router = useRouter();
+  const go = useGo();
   const ok = useStepGuard("age");
   const { profile, update } = useProfile();
   const [age, setAge] = useState<number | null>(profile.age);
@@ -82,6 +82,8 @@ export function AgeScreen() {
     setPop((n) => n + 1);
     setBurst((b) => ({ n: (b?.n ?? 0) + 1, x: (r[0] + r[2]) / 2, y: (r[1] + r[3]) / 2 }));
     say(`${a} years old!`, 1.3);
+    celebrate(document.getElementById(`age-${a}`), 0.8);
+    reactAll("cheer", 150);
   };
 
   const move = (i: number, dir: number) => {
@@ -97,7 +99,7 @@ export function AgeScreen() {
       return;
     }
     video.current?.pause();
-    router.push("/start/promise");
+    go("/start/promise");
   };
 
   const hidden: CSSProperties | undefined = intro ? { visibility: "hidden" } : undefined;
