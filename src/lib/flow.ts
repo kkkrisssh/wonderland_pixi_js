@@ -12,6 +12,7 @@ export type StartStep =
   | "nickname"
   | "age"
   | "promise"
+  | "photo-tasks"
   | "ready";
 
 /** Order a child sees the screens in (loading comes first and has no guard). */
@@ -34,6 +35,9 @@ const reachable: Record<StartStep, (p: Profile) => boolean> = {
   nickname: (p) => !!p.explorer,
   age: (p) => p.nickname.trim().length > 0,
   promise: (p) => p.age !== null,
+  // Photo Tasks is not linked in the flow (and not in ORDER), but both its buttons go on to
+  // All Set, which needs the Promise done, so it opens only once the Promise has been seen.
+  "photo-tasks": (p) => p.promiseSeen,
   ready: (p) => p.promiseSeen,
 };
 

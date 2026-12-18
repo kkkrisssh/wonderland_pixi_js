@@ -86,6 +86,28 @@ body {
   background: rgba(255, 255, 255, 0.18);
 }
 
+/* Bigger touch area without changing the art: an invisible zone grows every control to at least
+   44 x 44 screen pixels (--stage-scale comes from Stage). It sits at z-index -1 in the stage, so a
+   real button always wins where zones meet a neighbour; the zone only answers taps on empty art. */
+.stage {
+  --hit-min: calc(44px / var(--stage-scale, 1));
+}
+.stage .art {
+  pointer-events: none;
+}
+.hit::before,
+.go-btn::before,
+.tap-zone::before {
+  --hit-grow: min(0px, calc((100% - var(--hit-min, 44px)) / 2));
+  content: "";
+  position: absolute;
+  top: var(--hit-grow);
+  right: var(--hit-grow);
+  bottom: var(--hit-grow);
+  left: var(--hit-grow);
+  z-index: -1;
+}
+
 /* buttons drawn in the page (text stays real, so it can be read and tested) */
 .go-btn {
   position: absolute;
@@ -148,11 +170,11 @@ body {
   animation: shake 0.45s ease;
 }
 
-/* rotate hint for phones held upright */
+/* rotate hint for phones and tablets held upright */
 .rotate-hint {
   display: none;
 }
-@media (orientation: portrait) and (max-width: 700px) {
+@media (orientation: portrait) and (max-width: 1100px) {
   .rotate-hint {
     display: flex;
     position: fixed;
@@ -277,8 +299,12 @@ body {
   filter: drop-shadow(0 0 26px rgba(90, 160, 230, 0.45));
   transition: transform 0.85s cubic-bezier(0.2, 0.75, 0.25, 1);
 }
-.wl-cl.l { left: 0; transform: translateX(-125%); }
-.wl-cl.r { right: 0; transform: translateX(125%); }
+/* Parted: each bank moves its own width plus the puffs and shadow that stick out past its edge
+   (those are sized in vh, so a % alone leaves them on screen when the screen is tall). */
+.wl-cl.l { left: 0; transform: translateX(calc(-100% - 32vh - 40px)); }
+.wl-cl.r { right: 0; transform: translateX(calc(100% + 32vh + 40px)); }
+/* once parted, the layer is hidden outright so nothing can linger on any screen shape */
+.wl-clouds.open { visibility: hidden; transition: visibility 0s linear 0.9s; }
 .wl-clouds.shut .wl-cl, .wl-clouds.closing .wl-cl { transform: translateX(0); }
 .wl-clouds.closing .wl-cl { transition: transform 0.5s cubic-bezier(0.6, 0, 0.35, 1); }
 .wl-clouds.shut .wl-cl { transition: none; }

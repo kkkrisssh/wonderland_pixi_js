@@ -86,7 +86,7 @@ export function TermsScreen() {
         {/* parent tick box */}
         <label
           key={nudge}
-          className={nudge ? "shake" : ""}
+          className={`tap-zone ${nudge ? "shake" : ""}`}
           style={{
             left: 520,
             top: 553,

@@ -84,6 +84,8 @@ export function AgeScreen() {
     say(`${a} years old!`, 1.3);
     celebrate(document.getElementById(`age-${a}`), 0.8);
     reactAll("cheer", 150);
+    // the picked tile is re-made to replay its pop, which drops focus; put it back so the arrow keys keep working
+    requestAnimationFrame(() => document.getElementById(`age-${a}`)?.focus({ preventScroll: true }));
   };
 
   const move = (i: number, dir: number) => {

@@ -183,6 +183,9 @@
 #nickname .nkhi span::after{content:"";position:absolute;left:26px;bottom:-16px;width:24px;height:24px;background:#fff;border:6px solid #2fb8c6;border-width:0 6px 6px 0;transform:rotate(135deg)}
 #nickname.on .nkhi{animation:nkHi 7s ease-in-out 1.2s infinite}
 #nickname.named .nkhi{animation:none;opacity:0}
+/* .nkhip covers the "Type your name!" bubble painted into the screen art, so the popping bubble is the only one */
+#nickname .nkhip{border-radius:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#nickname:not(.named) .nkhi{opacity:1;transform:none}}
 #nickname .nksun{position:absolute;left:1336px;top:16px;width:122px;height:122px}
 #nickname .nksun img{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 60%}
 #nickname .nkrays{position:absolute;inset:-36px;border-radius:50%;background:repeating-conic-gradient(rgba(255,236,140,.55) 0 7deg,rgba(255,236,140,0) 7deg 22deg);-webkit-mask-image:radial-gradient(closest-side,#000 45%,transparent 100%);mask-image:radial-gradient(closest-side,#000 45%,transparent 100%)}

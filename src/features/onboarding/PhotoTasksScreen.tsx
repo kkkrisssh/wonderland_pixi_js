@@ -6,6 +6,7 @@ import { Art, Stage } from "@/components/stage/Stage";
 import { HitButton } from "@/components/stage/HitButton";
 import { Toast } from "@/components/stage/Toast";
 import { useToast } from "@/components/stage/useToast";
+import { useStepGuard } from "@/lib/flow";
 import { useProfile } from "@/lib/profile";
 import { Ambient } from "./scenes/Ambient";
 
@@ -16,7 +17,8 @@ const art = { src: SRC, w: W, h: H };
 
 /**
  * Photo Learning Tasks (screen 07b). The prototype does not link to it from the
- * Promise screen, so it is not in the main flow yet; it opens at /start/photo-tasks.
+ * Promise screen, so it is not in the main flow yet; it opens at /start/photo-tasks
+ * once the Promise has been seen (see the "photo-tasks" guard in lib/flow.ts).
  * Frontend only: no camera is opened.
  */
 export function PhotoTasksScreen() {
@@ -25,6 +27,9 @@ export function PhotoTasksScreen() {
   const toast = useToast(1500);
   const t = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(t.current), []);
+  // like every other step: a fresh visitor goes to their furthest step, a finished child to /story
+  const ok = useStepGuard("photo-tasks");
+  if (!ok) return null;
 
   return (
     <Stage w={W} h={H} backdrop={SRC} safe={[100, 0, 1570, H]}>

@@ -59,9 +59,16 @@ export function PromiseScreen() {
   const [open, setOpen] = useState(false);
   const gotIt = useRef<HTMLButtonElement>(null);
   const cont = useRef<HTMLDivElement>(null);
+  /** The button that opened the pop-up; focus goes back to it when the pop-up closes. */
+  const opener = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      // the page is no longer inert now, so focus can return to where it was
+      opener.current?.focus({ preventScroll: true });
+      opener.current = null;
+      return;
+    }
     const t = setTimeout(() => gotIt.current?.focus(), 60);
     const key = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", key);
@@ -81,7 +88,7 @@ export function PromiseScreen() {
 
   return (
     <Stage w={W} h={H} backdrop={PAGE} safe={[100, 0, 1570, H]}>
-      <div ref={cont} inert={open} style={{ left: 0, top: 0, width: W, height: H }}>
+      <div ref={cont} inert={open} style={{ left: 0, top: 0, width: W, height: H, isolation: "isolate" }}>
         <Art
           src={PAGE}
           w={W}
@@ -100,8 +107,24 @@ export function PromiseScreen() {
           }}
         />
         {!on && <OffSwitch rect={[501, 799, 605, 859]} />}
-        <HitButton rect={[658, 792, 1030, 862, 35]} label="See how it works" art={page} onClick={() => setOpen(true)} />
-        <HitButton rect={[1066, 782, 1482, 870, 44]} label="Continue" art={page} onClick={() => setOpen(true)} />
+        <HitButton
+          rect={[658, 792, 1030, 862, 35]}
+          label="See how it works"
+          art={page}
+          onClick={(e) => {
+            opener.current = e.currentTarget;
+            setOpen(true);
+          }}
+        />
+        <HitButton
+          rect={[1066, 782, 1482, 870, 44]}
+          label="Continue"
+          art={page}
+          onClick={(e) => {
+            opener.current = e.currentTarget;
+            setOpen(true);
+          }}
+        />
         {/* the friends breathe and sway, the clock wiggles, the heart beats, the shield shines */}
         <Ambient set="promise" w={W} h={H} />
       </div>
@@ -111,7 +134,8 @@ export function PromiseScreen() {
         role="dialog"
         aria-modal="true"
         aria-label="How Photo Tasks Work"
-        aria-hidden={!open}
+        // inert (not aria-hidden) so a focused button inside never ends up hidden from screen readers
+        inert={!open}
         style={{
           left: 0,
           top: 0,

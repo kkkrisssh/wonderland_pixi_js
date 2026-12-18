@@ -43,6 +43,8 @@ export function Stage({ w, h, backdrop, safe, label, innerRef, children }: Stage
           height: h,
           transform: `translate(-50%,-50%) scale(${scale})`,
           visibility: measured ? "visible" : "hidden",
+          // lets controls grow their touch area to 44 screen pixels (see .hit::before in globals.css)
+          ["--stage-scale" as string]: measured ? scale : 1,
         }}
       >
         {children}
